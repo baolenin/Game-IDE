@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Cao Tốc Sinh Tồn — Pixel Idle</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" width="430" height="932"></canvas>
+    <svg id="weather-svg" viewBox="0 0 430 932" preserveAspectRatio="none"></svg>
+
+    <!-- HUD trên cùng -->
+    <div id="top-hud">
+      <div class="hud-group">
+        <div class="hud-pill coins">
+          <img class="res-icon" id="hud-coin-icon" src="./assets/icons/money-nobackground.png" alt="Xu" />
+          <span id="hud-coins">0</span>
+        </div>
+        <div class="hud-pill gems">
+          <img class="res-icon" id="hud-gem-icon" src="./assets/icons/diamon-nobackground.png" alt="Gem" />
+          <span id="hud-gems">0</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-pill mult" id="hud-mult">x1.0</div>
+        <div class="hud-pill weather" id="hud-weather">Quang</div>
+      </div>
+    </div>
+
+    <!-- Thanh nhiệm vụ luồng game -->
+    <button id="story-quest-bar" class="pending" type="button">
+      <div class="sq-top">
+        <span class="sq-title" id="sq-title">...</span>
+        <span class="sq-progress" id="sq-progress">0/0</span>
+      </div>
+      <div class="sq-bottom" id="sq-reward">...</div>
+      <div class="sq-bar-track"><div class="sq-bar-fill" id="sq-fill"></div></div>
+    </button>
+
+    <div id="toast"></div>
+
+    <!-- 3 nút cột trái -->
+    <div id="left-quick-actions">
+      <button class="quick-btn" id="btn-quick-shop" type="button">
+        <img class="btn-frame-img" id="img-quick-shop" src="./assets/icons/shop.png" alt="" />
+        <span class="btn-frame-label" id="lbl-quick-shop">Cửa hàng</span>
+      </button>
+      <button class="quick-btn" id="btn-quick-daily" type="button">
+        <img class="btn-frame-img" id="img-quick-daily" src="./assets/icons/daily.png" alt="" />
+        <span class="btn-frame-label" id="lbl-quick-daily">Điểm danh</span>
+        <span class="badge-dot" id="dot-daily" style="display:none;"></span>
+      </button>
+      <button class="quick-btn" id="btn-quick-rookie" type="button">
+        <img class="btn-frame-img" id="img-quick-rookie" src="./assets/icons/rookie.png" alt="" />
+        <span class="btn-frame-label" id="lbl-quick-rookie">14 Ngày</span>
+        <span class="badge-dot" id="dot-rookie" style="display:none;"></span>
+      </button>
+    </div>
+
+    <!-- 2 nút cột phải -->
+    <div id="right-quick-actions">
+      <button class="quick-btn" id="btn-quick-settings" type="button">
+        <img class="btn-frame-img" id="img-quick-settings" src="./assets/icons/setting.png" alt="" />
+        <span class="btn-frame-label" id="lbl-quick-settings">Cài đặt</span>
+      </button>
+      <button class="quick-btn" id="btn-quick-mute" type="button" title="Bật/tắt âm thanh">
+        <img class="btn-frame-img" id="img-quick-mute" src="./assets/ui/sound-on.png" alt="" />
+        <span class="btn-frame-label" id="mute-label">Bật</span>
+      </button>
+    </div>
+
+    <!-- 3 thẻ thông số gọn bấm mở nhanh nâng cấp -->
+    <div class="world-stat" id="world-base-stat" role="button" tabindex="0">
+      <span class="stat-upgrade-dot" id="base-dot">!</span>
+      <div class="w-head">
+        <span class="w-title" id="lbl-world-base">Căn cứ</span>
+        <span class="w-lv" id="base-lv">Lv.1</span>
+      </div>
+      <div class="w-val">
+        <span id="stat-shelter-rate">0/s</span>
+        <span class="slow-tag" id="base-slow">Chậm!</span>
+      </div>
+      <div class="w-sub"><span id="lbl-queue-base">Kho chờ:</span> <span id="stat-shelter-queue" style="color:#ffd166;">0</span></div>
+    </div>
+
+    <div class="world-stat" id="world-scrap-stat" role="button" tabindex="0">
+      <span class="stat-upgrade-dot" id="scrap-dot">!</span>
+      <div class="w-head">
+        <span class="w-title" id="lbl-world-scrap">Bãi thu gom</span>
+        <span class="w-lv" id="scrap-lv">Lv.1</span>
+      </div>
+      <div class="w-val">
+        <span id="stat-scavenge-rate">0/s</span>
+        <span class="slow-tag" id="scrap-slow">Chậm!</span>
+      </div>
+      <div class="w-sub"><span id="lbl-queue-scrap">Chờ chở:</span> <span id="stat-scrap-queue" style="color:#f6ad55;">0</span></div>
+    </div>
+
+    <div class="world-stat" id="world-convoy-stat" role="button" tabindex="0">
+      <span class="stat-upgrade-dot" id="convoy-dot">!</span>
+      <div class="w-head">
+        <span class="w-title" id="lbl-world-convoy">Xe tải</span>
+        <span class="w-lv" id="convoy-lv">Lv.1</span>
+      </div>
+      <div class="w-val">
+        <span id="stat-convoy-rate">0/s</span>
+        <span class="slow-tag" id="convoy-slow">Chậm!</span>
+      </div>
+      <div class="w-sub" id="lbl-tap-upgrade">Chạm để nâng cấp</div>
+    </div>
+
+    <!-- Bảng trượt mặc định đóng -->
+    <div id="drawer">
+      <div id="drawer-header">
+        <div id="drawer-title">Bảng điều khiển</div>
+        <button id="drawer-close" type="button">×</button>
+      </div>
+      <div id="drawer-body"></div>
+    </div>
+
+    <!-- Thanh tab dưới cùng dùng chung nền hud.png -->
+    <div id="bottom-nav">
+      <button class="nav-btn" data-tab="upgrades" type="button">
+        <img class="btn-frame-img" id="img-nav-upgrades" src="./assets/icons/nav-upgrades.png" alt="" />
+        <span class="btn-frame-label" id="lbl-nav-upgrades">Nâng cấp</span>
+        <span class="badge-dot" id="dot-upgrades" style="display:none;"></span>
+      </button>
+      <button class="nav-btn" data-tab="map" type="button">
+        <img class="btn-frame-img" id="img-nav-prestige" src="./assets/icons/nav-map.png" alt="" />
+        <span class="btn-frame-label" id="lbl-nav-prestige">Prestige</span>
+      </button>
+      <button class="nav-btn" data-tab="quests" type="button">
+        <img class="btn-frame-img" id="img-nav-quests" src="./assets/icons/nav-quests.png" alt="" />
+        <span class="btn-frame-label" id="lbl-nav-quests">Nhiệm vụ</span>
+        <span class="badge-dot" id="dot-quests" style="display:none;"></span>
+      </button>
+      <button class="nav-btn" data-tab="gacha" type="button">
+        <img class="btn-frame-img" id="img-nav-collection" src="./assets/icons/nav-collection.png" alt="" />
+        <span class="btn-frame-label" id="lbl-nav-collection">Bộ sưu tập</span>
+        <span class="badge-dot" id="dot-gacha" style="display:none;"></span>
+      </button>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal-overlay">
+      <div id="modal-box">
+        <h3 id="modal-title">Thông báo</h3>
+        <p id="modal-desc"></p>
+        <div id="modal-actions" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
